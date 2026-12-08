@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Send files directly between devices. No cloud file storage.">
+  <title>FlashShare — Private file transfer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="FlashShare home"><span class="brand-icon">↗</span> FlashShare</a>
+      <span class="privacy"><i></i> No cloud file storage</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">PRIVATE · DIRECT · SIMPLE</div>
+      <h1>Move files.<br><span>Not through the cloud.</span></h1>
+      <p class="intro">Send files directly from one device to another with an encrypted peer-to-peer connection.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="tabs" role="tablist" aria-label="Transfer mode">
+        <button class="tab active" id="sendTab" role="tab" aria-selected="true">↗ Send files</button>
+        <button class="tab" id="receiveTab" role="tab" aria-selected="false">↙ Receive files</button>
+      </div>
+
+      <section id="sendPanel" class="panel">
+        <div id="sendStart">
+          <div class="dropzone" id="dropzone">
+            <div class="upload-icon">↑</div>
+            <h2>Choose files to send</h2>
+            <p>Drag files here, or browse your device</p>
+            <label class="primary-btn browse-btn">Browse files<input id="fileInput" type="file" multiple></label>
+            <small>Files are sent directly to the receiving device.</small>
+          </div>
+          <div class="or-line"><span>THEN CONNECT</span></div>
+          <button id="createRoomBtn" class="secondary-btn full">Create a 6-digit transfer code</button>
+          <p class="hint">You can choose files before or after creating a room.</p>
+        </div>
+
+        <div id="sendRoom" class="hidden">
+          <div class="room-heading">
+            <div><div class="eyebrow">YOUR TRANSFER CODE</div><h2 id="roomCode" class="code">------</h2></div>
+            <button id="copyCodeBtn" class="icon-btn" title="Copy code">Copy</button>
+          </div>
+          <div class="qr-wrap">
+            <canvas id="qrCanvas" aria-label="QR code to join this transfer"></canvas>
+            <div><strong>Scan to connect</strong><p>Open this page on the other device and scan, or enter the 6-digit code.</p></div>
+          </div>
+          <div class="status"><span class="pulse"></span><span id="sendStatus">Waiting for receiver to join…</span></div>
+          <div id="selectedFiles" class="file-list"></div>
+          <button id="sendFilesBtn" class="primary-btn full" disabled>Send selected files</button>
+          <button id="cancelSendBtn" class="text-btn">End transfer</button>
+        </div>
+      </section>
+
+      <section id="receivePanel" class="panel hidden">
+        <div id="receiveStart">
+          <div class="receive-icon">↓</div>
+          <h2>Connect to a sender</h2>
+          <p class="muted">Enter the 6-digit code shown on the sender’s device.</p>
+          <form id="joinForm" class="join-form">
+            <input id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Six-digit transfer code" required>
+            <button class="primary-btn" type="submit">Connect</button>
+          </form>
+          <p class="hint">Or scan the sender’s QR code with your phone camera.</p>
+        </div>
+        <div id="receiveRoom" class="hidden">
+          <div class="status"><span class="pulse"></span><span id="receiveStatus">Connecting…</span></div>
+          <div id="incoming" class="incoming hidden">
+            <div class="file-symbol">▤</div>
+            <div><strong id="incomingName">File incoming</strong><p id="incomingMeta" class="muted"></p></div>
+          </div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <p id="progressText" class="muted small"></p>
+          <div id="downloads" class="file-list"></div>
+          <button id="cancelReceiveBtn" class="text-btn">Leave transfer</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="how">
+      <div><span>01</span><strong>Connect devices</strong><p>Use a QR code or six-digit code.</p></div>
+      <div><span>02</span><strong>Send directly</strong><p>WebRTC carries the file between browsers.</p></div>
+      <div><span>03</span><strong>Nothing saved here</strong><p>The server handles connection setup, not file storage.</p></div>
+    </section>
+
+    <footer>
+      <span>FlashShare</span>
+      <span>Files travel peer-to-peer · Temporary room signaling</span>
+    </footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
